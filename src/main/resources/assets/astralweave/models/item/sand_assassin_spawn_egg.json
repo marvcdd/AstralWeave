@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "astralweave:item/sand_assassin_spawn_egg"
+  }
+}

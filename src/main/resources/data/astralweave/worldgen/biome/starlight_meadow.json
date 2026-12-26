@@ -1,0 +1,54 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.05,
+  "spawn_costs": {},
+  "effects": {
+    "sky_color": "#231b4e",
+    "fog_color": "#30235d",
+    "water_color": "#59d2c9",
+    "water_fog_color": "#14335f",
+    "grass_color": "#3cae99",
+    "foliage_color": "#735bd1"
+  },
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "astralweave:astral_realm_trees_meadow",
+      "minecraft:flower_plains",
+      "minecraft:patch_tall_grass_2"
+    ],
+    []
+  ],
+  "spawners": {
+    "monster": [
+      {
+        "type": "astralweave:astral_wraith",
+        "weight": 70,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "astralweave:star_crystal_golem",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "minecraft:phantom",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  }
+}

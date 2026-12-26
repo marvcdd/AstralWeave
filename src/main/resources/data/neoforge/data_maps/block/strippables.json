@@ -1,0 +1,10 @@
+{
+  "values": {
+    "astralweave:starwood_log": {
+      "stripped_block": "astralweave:starwood_stripped_log"
+    },
+    "astralweave:starwood_wood": {
+      "stripped_block": "astralweave:starwood_stripped_wood"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "astralweave:block/celestial_core"
+    },
+    "lit=true": {
+      "model": "astralweave:block/celestial_core_active"
+    }
+  }
+}

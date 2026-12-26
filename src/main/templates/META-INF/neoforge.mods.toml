@@ -8,8 +8,10 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="Astral Weave Team"
 description='''
-Astral Weave (星织) — mine starlight ore, condense it in the Astral Condenser,
-and forge star-touched tools and an elixir. Built for Minecraft 26.1 with NeoForge.
+Astral Weave (星织) 2.0 — a star-forged adventure for Minecraft 26.1.2 / NeoForge.
+Condense starlight, wield three expedition weapons, grow starwood, raise a 50x50
+Celestial Matrix, explore the Astral Realm, and face 24 constellation species
+with signature abilities. Includes 26.1.2 holographic blueprint projectors.
 '''
 
 [[dependencies.${mod_id}]]

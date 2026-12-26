@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "astralweave:block/starwood_slab"
+    },
+    "type=double": {
+      "model": "astralweave:block/starwood_planks"
+    },
+    "type=top": {
+      "model": "astralweave:block/starwood_slab_top"
+    }
+  }
+}

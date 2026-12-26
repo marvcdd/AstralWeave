@@ -8,6 +8,23 @@ import com.astralweave.recipe.AstralCondensingRecipe;
 import com.astralweave.registry.ModBlocks;
 import com.astralweave.registry.ModItems;
 import com.astralweave.registry.ModRecipes;
+import com.astralweave.block.entity.CelestialCoreBlockEntity;
+import com.astralweave.combat.ExpeditionWeapons;
+import com.astralweave.entity.AstralMobs;
+import com.astralweave.entity.AstralWraith;
+import com.astralweave.entity.StarCrystalGolem;
+import com.astralweave.registry.ModDimensions;
+import com.astralweave.registry.ModExpeditionBlocks;
+import com.astralweave.registry.ModExpeditionItems;
+import com.astralweave.wood.StarwoodContent;
+import com.astralweave.bestiary.BestiaryContent;
+import com.astralweave.bestiary.ConstellationMob;
+import com.astralweave.bestiary.ConstellationSpecies;
+import com.astralweave.bestiary.GraveEcho;
+import com.astralweave.projection.Blueprint;
+import com.astralweave.projection.BlueprintProjectorItem;
+import com.astralweave.projection.MultiblockHologram;
+import com.astralweave.projection.MultiblockProjection;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -16,6 +33,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestData;
@@ -24,12 +42,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -63,6 +86,13 @@ public final class AstralGameTests {
     private static final String CONDENSER_CRAFTS = "astral_condenser_crafts_astral_ingot";
     private static final String CAPPED_REFUEL = "astral_condenser_capped_refuel";
     private static final String RECIPES_MATCH = "recipes_match_expected_results";
+    private static final String CELESTIAL_MATRIX = "celestial_matrix_formation";
+    private static final String ASTRAL_REALM_WORLDGEN = "astral_realm_worldgen_loaded";
+    private static final String ASTRAL_MOBS_SPAWN = "astral_mobs_spawn_with_attributes";
+    private static final String STARWOOD_GROWTH = "starwood_sapling_grows";
+    private static final String STARWOOD_STRIPPING = "starwood_axe_stripping_datamap";
+    private static final String CONSTELLATION_BESTIARY = "constellation_bestiary_roster_and_attributes";
+    private static final String PROJECTION_BLUEPRINTS = "projection_blueprints_and_complete_scan";
 
     private AstralGameTests() {
     }
@@ -84,6 +114,20 @@ public final class AstralGameTests {
                 new AstralTestInstance(CAPPED_REFUEL, testData(environment, 20)));
         event.registerTest(id(RECIPES_MATCH),
                 new AstralTestInstance(RECIPES_MATCH, testData(environment, 20)));
+        event.registerTest(id(CELESTIAL_MATRIX),
+                new AstralTestInstance(CELESTIAL_MATRIX, testData(environment, 40)));
+        event.registerTest(id(ASTRAL_REALM_WORLDGEN),
+                new AstralTestInstance(ASTRAL_REALM_WORLDGEN, testData(environment, 20)));
+        event.registerTest(id(ASTRAL_MOBS_SPAWN),
+                new AstralTestInstance(ASTRAL_MOBS_SPAWN, testData(environment, 20)));
+        event.registerTest(id(STARWOOD_GROWTH),
+                new AstralTestInstance(STARWOOD_GROWTH, testData(environment, 20)));
+        event.registerTest(id(STARWOOD_STRIPPING),
+                new AstralTestInstance(STARWOOD_STRIPPING, testData(environment, 20)));
+        event.registerTest(id(CONSTELLATION_BESTIARY),
+                new AstralTestInstance(CONSTELLATION_BESTIARY, testData(environment, 20)));
+        event.registerTest(id(PROJECTION_BLUEPRINTS),
+                new AstralTestInstance(PROJECTION_BLUEPRINTS, testData(environment, 20)));
     }
 
     private static TestData<Holder<TestEnvironmentDefinition<?>>> testData(
@@ -135,7 +179,14 @@ public final class AstralGameTests {
                 case CONDENSER_CRAFTS -> runCondenserCrafts(helper);
                 case CAPPED_REFUEL -> runCappedRefuel(helper);
                 case RECIPES_MATCH -> runRecipeLoading(helper);
-                default -> helper.fail(Component.literal("Unknown Astral Weave game test: " + this.testName));
+                case CELESTIAL_MATRIX -> runCelestialMatrix(helper);
+                case ASTRAL_REALM_WORLDGEN -> runAstralRealmWorldgenLoaded(helper);
+            case ASTRAL_MOBS_SPAWN -> runAstralMobsSpawn(helper);
+            case STARWOOD_GROWTH -> runStarwoodGrowth(helper);
+            case STARWOOD_STRIPPING -> runStarwoodStripping(helper);
+            case CONSTELLATION_BESTIARY -> runConstellationBestiary(helper);
+            case PROJECTION_BLUEPRINTS -> runProjectionBlueprints(helper);
+            default -> helper.fail(Component.literal("Unknown Astral Weave game test: " + this.testName));
             }
         }
     }
@@ -176,6 +227,239 @@ public final class AstralGameTests {
                     "Condenser should switch its light off once idle");
             helper.succeed();
         });
+    }
+
+    /** Builds the complete 50x50 matrix, removes one tile, then repairs it. */
+    private static void runCelestialMatrix(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = new BlockPos(1000, 4, 1000);
+        helper.setBlock(base, ModExpeditionBlocks.CELESTIAL_CORE.get());
+        CelestialCoreBlockEntity core = helper.getBlockEntity(base, CelestialCoreBlockEntity.class);
+        core.refresh(level);
+        helper.assertFalse(core.isFormed(), "A lone core must not form the matrix");
+        helper.assertValueEqual(core.getPlacedCount(), 1, "placed tiles before construction");
+        var tile = ModExpeditionBlocks.CELESTIAL_TILE.get().defaultBlockState();
+        for (int dx = CelestialCoreBlockEntity.MIN_OFFSET; dx <= CelestialCoreBlockEntity.MAX_OFFSET; dx++) {
+            for (int dz = CelestialCoreBlockEntity.MIN_OFFSET; dz <= CelestialCoreBlockEntity.MAX_OFFSET; dz++) {
+                if (dx != 0 || dz != 0) {
+                    helper.setBlock(base.offset(dx, 0, dz), tile);
+                }
+            }
+        }
+        core.refresh(level);
+        helper.assertTrue(core.isFormed(), "All 2499 tiles should activate the 50x50 matrix");
+        helper.assertValueEqual(core.getPlacedCount(), CelestialCoreBlockEntity.TOTAL_BLOCKS, "complete matrix count");
+        helper.assertValueEqual(core.getMissingCount(), 0, "complete matrix missing count");
+        BlockPos absoluteBase = helper.absolutePos(base);
+        helper.assertTrue(helper.getBlockState(base).getValue(com.astralweave.block.CelestialCoreBlock.LIT),
+                "A completed matrix should light the core");
+        helper.assertValueEqual(helper.getBlockState(base).getAnalogOutputSignal(level, absoluteBase, Direction.NORTH),
+                15, "complete matrix comparator output");
+        BlockPos broken = base.offset(10, 0, -7);
+        helper.setBlock(broken, net.minecraft.world.level.block.Blocks.STONE);
+        core.refresh(level);
+        helper.assertFalse(core.isFormed(), "Removing one tile must deactivate the matrix");
+        helper.assertValueEqual(core.getMissingCount(), 1, "missing count after removing one tile");
+        helper.assertTrue(core.findMissing(level, 1).getFirst().equals(helper.absolutePos(broken)),
+                "Site report should locate the removed tile");
+        helper.setBlock(broken, tile);
+        core.refresh(level);
+        helper.assertTrue(core.isFormed(), "Replacing the missing tile should restore the matrix");
+        helper.succeed();
+    }
+
+    private static void runAstralRealmWorldgenLoaded(GameTestHelper helper) {
+        // GameTestServer deliberately bakes an empty level-stem list and only
+        // creates the Overworld. Check the generated datapack registries here;
+        // a normal server/client startup test covers the live dimension.
+        var registries = helper.getLevel().getServer().registryAccess();
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
+        helper.assertTrue(biomes.containsKey(Identifier.fromNamespaceAndPath(AstralWeave.MODID, "astral_grove")),
+                "The astral_grove biome must be registered");
+        helper.assertTrue(biomes.containsKey(Identifier.fromNamespaceAndPath(AstralWeave.MODID, "starlight_meadow")),
+                "The starlight_meadow biome must be registered");
+        var noiseSettings = registries.lookupOrThrow(Registries.NOISE_SETTINGS);
+        helper.assertTrue(noiseSettings.containsKey(Identifier.fromNamespaceAndPath(AstralWeave.MODID, "astral_realm")),
+                "The Astral Realm noise settings must be registered");
+        var placedFeatures = registries.lookupOrThrow(Registries.PLACED_FEATURE);
+        helper.assertTrue(placedFeatures.containsKey(Identifier.fromNamespaceAndPath(AstralWeave.MODID, "astral_realm_trees_grove")),
+                "The grove starwood feature must be registered");
+        helper.succeed();
+    }
+
+    /**
+     * Spawns both new monsters with their AI disabled and checks the attributes
+     * supplied by EntityAttributeCreationEvent. A missing attribute map makes
+     * spawn(...) fail before these assertions can run.
+     */
+    private static void runAstralMobsSpawn(GameTestHelper helper) {
+        AstralWraith wraith = helper.spawnWithNoFreeWill(AstralMobs.ASTRAL_WRAITH.get(), new BlockPos(4, 5, 4));
+        StarCrystalGolem golem = helper.spawnWithNoFreeWill(AstralMobs.STAR_CRYSTAL_GOLEM.get(), new BlockPos(8, 5, 8));
+        helper.assertTrue(wraith instanceof Enemy && wraith.isNoGravity(),
+                "Astral Wraith must be a weightless hostile monster");
+        helper.assertTrue(golem instanceof Enemy, "Star Crystal Golem must be a hostile monster");
+        helper.assertValueEqual(wraith.getAttributeValue(Attributes.MAX_HEALTH), 24.0, "wraith max health");
+        helper.assertValueEqual(wraith.getAttributeValue(Attributes.ATTACK_DAMAGE), 4.0, "wraith attack damage");
+        helper.assertValueEqual(golem.getAttributeValue(Attributes.MAX_HEALTH), 80.0, "golem max health");
+        helper.assertValueEqual(golem.getAttributeValue(Attributes.ARMOR), 8.0, "golem armor");
+        helper.assertTrue(AstralMobs.ASTRAL_WRAITH_SPAWN_EGG.get() != null
+                        && AstralMobs.STAR_CRYSTAL_GOLEM_SPAWN_EGG.get() != null,
+                "Both spawn eggs should be registered");
+        helper.succeed();
+    }
+
+    /**
+     * Exercises the custom sapling grower through both growth stages. The first
+     * call advances the sapling from stage 0 to 1; the second builds the trunk
+     * and star-shaped canopy. This also confirms that the log and leaf block
+     * state definitions are usable without a configured tree feature.
+     */
+    private static void runStarwoodGrowth(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos soil = new BlockPos(4, 3, 4);
+        helper.setBlock(soil, Blocks.DIRT);
+        BlockPos sapling = soil.above();
+        helper.setBlock(sapling, StarwoodContent.STARWOOD_SAPLING.get());
+        BlockPos absoluteSapling = helper.absolutePos(sapling);
+        var grower = StarwoodContent.STARWOOD_SAPLING.get();
+        grower.advanceTree(level, absoluteSapling, helper.getBlockState(sapling), level.getRandom());
+        helper.assertTrue(helper.getBlockState(sapling).is(grower), "First growth stage should keep the sapling");
+        grower.advanceTree(level, absoluteSapling, helper.getBlockState(sapling), level.getRandom());
+        helper.assertTrue(helper.getBlockState(sapling).is(StarwoodContent.STARWOOD_LOG.get()),
+                "Mature starwood should replace the sapling with a log");
+        int minY = absoluteSapling.getY() - 10;
+        int maxY = absoluteSapling.getY() + 10;
+        int logs = 0;
+        int leaves = 0;
+        for (BlockPos p : BlockPos.betweenClosed(absoluteSapling.getX() - 3, minY, absoluteSapling.getZ() - 3,
+                absoluteSapling.getX() + 3, maxY, absoluteSapling.getZ() + 3)) {
+            if (level.getBlockState(p).is(StarwoodContent.STARWOOD_LOG.get())) {
+                logs++;
+            } else if (level.getBlockState(p).is(StarwoodContent.STARWOOD_LEAVES.get())) {
+                leaves++;
+            }
+        }
+        helper.assertTrue(logs >= 4, "A grown starwood tree should have a trunk of at least four logs");
+        helper.assertTrue(leaves >= 20, "A grown starwood tree should have a layered leaf canopy");
+        helper.succeed();
+    }
+
+    /**
+     * NeoForge 26.1 moved axe stripping from a static Java map to the synced
+     * {@code neoforge:strippables} block data map. Exercise the same lookup
+     * AxeItem performs so a missing JSON resource cannot silently leave
+     * stripped logs unobtainable in survival.
+     */
+    private static void runStarwoodStripping(GameTestHelper helper) {
+        var strippedLog = AxeItem.getAxeStrippingState(
+                StarwoodContent.STARWOOD_LOG.get().defaultBlockState());
+        var strippedWood = AxeItem.getAxeStrippingState(
+                StarwoodContent.STARWOOD_WOOD.get().defaultBlockState());
+        helper.assertTrue(strippedLog != null && strippedLog.is(StarwoodContent.STARWOOD_STRIPPED_LOG.get()),
+                "Stripping a starwood log with an axe should produce a stripped log");
+        helper.assertTrue(strippedWood != null && strippedWood.is(StarwoodContent.STARWOOD_STRIPPED_WOOD.get()),
+                "Stripping starwood wood with an axe should produce stripped wood");
+        helper.succeed();
+    }
+
+    /**
+     * Spawns every catalogued species through its registered EntityType. This
+     * catches missing attribute listeners, egg registrations or a species
+     * accidentally sharing another species' type. Grave Echo is a summoned
+     * combat helper, deliberately counted separately from the 24 catalogued
+     * species.
+     */
+    private static void runConstellationBestiary(GameTestHelper helper) {
+        ConstellationSpecies[] species = ConstellationSpecies.values();
+        helper.assertValueEqual(species.length, 24, "independently designed constellation species");
+        for (int i = 0; i < species.length; i++) {
+            ConstellationSpecies current = species[i];
+            var type = BestiaryContent.type(current);
+            helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.getKey(type).equals(id(current.id())),
+                    "Constellation entity type must use its species id: " + current.id());
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(BestiaryContent.spawnEgg(current).get())
+                            .equals(id(current.id() + "_spawn_egg")),
+                    "Spawn egg must exist for: " + current.id());
+            ConstellationMob mob = helper.spawnWithNoFreeWill(type,
+                    new BlockPos(1 + (i % 6) * 2, 2 + i / 12, 1 + (i / 6) * 2));
+            helper.assertTrue(mob.getType() == type && mob instanceof Enemy,
+                    "Species must spawn as its own hostile entity: " + current.id());
+            helper.assertTrue(Math.abs(mob.getAttributeValue(Attributes.MAX_HEALTH) - current.maxHealth()) < 1.0E-4D,
+                    "Max health attribute mismatch for: " + current.id());
+            helper.assertTrue(Math.abs(mob.getAttributeValue(Attributes.ATTACK_DAMAGE) - current.attackDamage()) < 1.0E-4D,
+                    "Attack attribute mismatch for: " + current.id());
+            helper.assertTrue(Math.abs(mob.getAttributeValue(Attributes.ARMOR) - current.armor()) < 1.0E-4D,
+                    "Armor attribute mismatch for: " + current.id());
+            helper.assertTrue(Math.abs(mob.getAttributeValue(Attributes.MOVEMENT_SPEED) - current.movementSpeed()) < 1.0E-4D,
+                    "Movement speed attribute mismatch for: " + current.id());
+        }
+        GraveEcho echo = helper.spawnWithNoFreeWill(BestiaryContent.GRAVE_ECHO.get(), new BlockPos(1, 6, 1));
+        helper.assertTrue(echo instanceof Enemy
+                        && BuiltInRegistries.ENTITY_TYPE.getKey(echo.getType()).equals(id("grave_echo")),
+                "Grave Summoner's temporary helper must be registered as astralweave:grave_echo");
+        helper.assertTrue(Math.abs(echo.getAttributeValue(Attributes.MAX_HEALTH) - 14.0D) < 1.0E-4D,
+                "Grave echo max health");
+        helper.assertTrue(Math.abs(echo.getAttributeValue(Attributes.ATTACK_DAMAGE) - 2.0D) < 1.0E-4D,
+                "Grave echo attack damage");
+        helper.succeed();
+    }
+
+    private static BlockState blueprintBlockState(String blockId) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(blockId))
+                .orElseThrow(() -> new IllegalStateException("Blueprint references unknown block: " + blockId))
+                .defaultBlockState();
+    }
+
+    /**
+     * Exercises all three real blueprint definitions against blocks in the
+     * server level: empty footprint, fully built, one required block removed,
+     * and repaired. Also creates each registered projection entity type.
+     */
+    private static void runProjectionBlueprints(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Blueprint[] blueprints = Blueprint.values();
+        helper.assertValueEqual(blueprints.length, 3, "projection blueprints");
+        int[] expectedBlocks = {81, 43, 21};
+        for (int i = 0; i < blueprints.length; i++) {
+            Blueprint blueprint = blueprints[i];
+            var projector = BestiaryContent.projector(blueprint).get();
+            helper.assertTrue(projector instanceof BlueprintProjectorItem item && item.getBlueprint() == blueprint,
+                    "Projector item must expose its blueprint: " + blueprint.id());
+            helper.assertValueEqual(blueprint.entries().size(), expectedBlocks[i],
+                    "authored blueprint block count for " + blueprint.id());
+            // GameTest helper positions are relative to this batch; the stateless projection
+            // scanner and the spawned entity, however, operate in real ServerLevel coordinates.
+            BlockPos anchor = new BlockPos(1300 + i * 16, 4, 1300).offset(blueprint.anchorX(), blueprint.anchorY(), blueprint.anchorZ());
+            BlockPos absoluteAnchor = helper.absolutePos(anchor);
+            var empty = MultiblockProjection.scan(level, absoluteAnchor, blueprint);
+            helper.assertTrue(empty.placed() == 0 && empty.remaining() == expectedBlocks[i] && !empty.complete(),
+                    "An empty footprint should miss every authored block: " + blueprint.id());
+            for (Blueprint.Entry entry : blueprint.entries()) {
+                helper.setBlock(blueprint.worldPos(anchor, entry), blueprintBlockState(entry.blockId()));
+            }
+            var complete = MultiblockProjection.scan(level, absoluteAnchor, blueprint);
+            helper.assertTrue(complete.complete() && complete.placed() == expectedBlocks[i] && complete.remaining() == 0,
+                    "A correctly built blueprint should scan as complete: " + blueprint.id());
+            helper.assertTrue(Math.abs(complete.progress() - 1.0F) < 1.0E-5D,
+                    "Completed projection progress must be 100%: " + blueprint.id());
+            Blueprint.Entry removed = blueprint.entries().get(blueprint.entries().size() / 2);
+            helper.setBlock(blueprint.worldPos(anchor, removed), Blocks.AIR.defaultBlockState());
+            var incomplete = MultiblockProjection.scan(level, absoluteAnchor, blueprint);
+            helper.assertTrue(incomplete.remaining() == 1 && incomplete.placed() == expectedBlocks[i] - 1
+                            && incomplete.missing().getFirst().equals(removed),
+                    "Removing one required block must report exactly that missing entry: " + blueprint.id());
+            helper.setBlock(blueprint.worldPos(anchor, removed), blueprintBlockState(removed.blockId()));
+            helper.assertTrue(MultiblockProjection.scan(level, absoluteAnchor, blueprint).complete(),
+                    "Replacing the missing block should restore a complete scan: " + blueprint.id());
+            MultiblockHologram hologram = BestiaryContent.createHologram(level, blueprint);
+            helper.assertTrue(hologram.getBlueprint() == blueprint
+                            && BuiltInRegistries.ENTITY_TYPE.getKey(hologram.getType()).equals(id(blueprint.hologramId())),
+                    "Each blueprint needs its own registered hologram type: " + blueprint.id());
+            hologram.snapTo(absoluteAnchor.getX() + 0.5D, absoluteAnchor.getY(), absoluteAnchor.getZ() + 0.5D, 0.0F, 0.0F);
+            helper.assertTrue(level.addFreshEntity(hologram),
+                    "The server should accept the anchored projection entity: " + blueprint.id());
+        }
+        helper.succeed();
     }
 
     /**
@@ -256,6 +540,16 @@ public final class AstralGameTests {
         helper.assertTrue(smeltingRecipe.isPresent(), "Astral ore smelting recipe did not match");
         helper.assertTrue(smeltingRecipe.get().value().assemble(oreInput).is(ModItems.ASTRAL_FRAGMENT.get()),
                 "Smelting astral ore should return an astral fragment");
+
+        ItemStack starCore = new ItemStack(ModExpeditionItems.STAR_CORE.get());
+        CraftingInput hammerGrid = CraftingInput.of(3, 3, List.of(
+                ingot.copy(), starCore.copy(), ingot.copy(),
+                ingot.copy(), stick.copy(), ingot.copy(),
+                air, stick.copy(), air));
+        var hammerRecipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, hammerGrid, level);
+        helper.assertTrue(hammerRecipe.isPresent(), "Starfall Warhammer crafting recipe did not match");
+        helper.assertTrue(hammerRecipe.get().value().assemble(hammerGrid).is(ExpeditionWeapons.ASTRAL_WARHAMMER.get()),
+                "Starfall Warhammer crafting recipe returned the wrong item");
 
         helper.succeed();
     }

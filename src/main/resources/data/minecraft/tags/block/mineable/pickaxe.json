@@ -4,6 +4,8 @@
     "astralweave:astral_ore",
     "astralweave:deepslate_astral_ore",
     "astralweave:astral_ingot_block",
-    "astralweave:astral_condenser"
+    "astralweave:astral_condenser",
+    "astralweave:celestial_tile",
+    "astralweave:celestial_core"
   ]
 }

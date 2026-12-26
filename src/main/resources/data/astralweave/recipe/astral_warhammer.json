@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "astralweave:astral_ingot",
+    "I": "astralweave:star_core",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "AIA",
+    "ASA",
+    " S "
+  ],
+  "result": {
+    "id": "astralweave:astral_warhammer",
+    "count": 1
+  }
+}

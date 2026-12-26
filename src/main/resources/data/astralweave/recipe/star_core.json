@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "astralweave:astral_ingot",
+    "astralweave:astral_ingot",
+    "astralweave:astral_ingot",
+    "minecraft:diamond",
+    "minecraft:amethyst_block",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "astralweave:star_core",
+    "count": 1
+  }
+}

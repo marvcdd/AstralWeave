@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "astralweave:starwood_log",
+    "astralweave:starwood_wood",
+    "astralweave:starwood_stripped_log",
+    "astralweave:starwood_stripped_wood"
+  ]
+}

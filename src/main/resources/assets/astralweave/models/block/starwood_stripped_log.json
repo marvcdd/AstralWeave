@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "astralweave:block/starwood_stripped_log_top",
+    "side": "astralweave:block/starwood_stripped_log"
+  }
+}

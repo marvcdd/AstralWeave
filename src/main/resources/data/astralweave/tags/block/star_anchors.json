@@ -4,6 +4,7 @@
     "astralweave:astral_condenser",
     "minecraft:lodestone",
     "minecraft:lightning_rod",
-    "minecraft:beacon"
+    "minecraft:beacon",
+    "astralweave:celestial_core"
   ]
 }

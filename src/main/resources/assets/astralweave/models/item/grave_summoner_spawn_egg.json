@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "astralweave:item/grave_summoner_spawn_egg"
+  }
+}

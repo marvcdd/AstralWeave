@@ -1,0 +1,15 @@
+{
+  "type": "astralweave:astral_realm",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "astralweave:astral_grove",
+        "astralweave:starlight_meadow"
+      ],
+      "scale": 4
+    },
+    "settings": "astralweave:astral_realm"
+  }
+}

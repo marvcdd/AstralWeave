@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "astralweave:item/chrono_moth_spawn_egg"
+  }
+}

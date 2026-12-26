@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "astralweave:item/blood_berserker_spawn_egg"
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "type": "astralweave:astral_wraith",
+    "weight": 18,
+    "minCount": 1,
+    "maxCount": 3
+  },
+  {
+    "type": "astralweave:star_crystal_golem",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 1
+  }
+]

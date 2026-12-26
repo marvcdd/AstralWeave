@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "astralweave:starwood_log",
+    "astralweave:starwood_wood",
+    "astralweave:starwood_stripped_log",
+    "astralweave:starwood_stripped_wood",
+    "astralweave:starwood_planks",
+    "astralweave:starwood_stairs",
+    "astralweave:starwood_slab",
+    "astralweave:starwood_fence",
+    "astralweave:starwood_fence_gate",
+    "astralweave:starwood_door",
+    "astralweave:starwood_trapdoor",
+    "astralweave:starwood_pressure_plate",
+    "astralweave:starwood_button",
+    "astralweave:starwood_sign",
+    "astralweave:starwood_wall_sign"
+  ]
+}

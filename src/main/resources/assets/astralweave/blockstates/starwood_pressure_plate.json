@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "astralweave:block/starwood_pressure_plate"
+    },
+    "powered=true": {
+      "model": "astralweave:block/starwood_pressure_plate_down"
+    }
+  }
+}

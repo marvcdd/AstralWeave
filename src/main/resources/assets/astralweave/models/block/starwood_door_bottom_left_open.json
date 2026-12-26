@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left_open",
+  "textures": {
+    "bottom": "astralweave:block/starwood_door_bottom",
+    "top": "astralweave:block/starwood_door_top"
+  }
+}
