@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "astralweave:block/astral_ingot_block"
+    }
+  }
+}

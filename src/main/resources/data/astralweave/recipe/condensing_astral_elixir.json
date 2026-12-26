@@ -1,0 +1,16 @@
+{
+  "type": "astralweave:astral_condensing",
+  "ingredient_a": [
+    "minecraft:glowstone_dust",
+    "minecraft:amethyst_shard"
+  ],
+  "count_a": 2,
+  "ingredient_b": "minecraft:amethyst_shard",
+  "count_b": 2,
+  "result": {
+    "id": "astralweave:astral_elixir",
+    "count": 1
+  },
+  "time": 200,
+  "starlight": 160
+}

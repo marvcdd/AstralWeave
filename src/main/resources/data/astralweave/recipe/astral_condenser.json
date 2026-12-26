@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "A": "minecraft:amethyst_shard",
+    "R": "minecraft:redstone_block",
+    "F": "minecraft:blast_furnace"
+  },
+  "pattern": [
+    "IAI",
+    "RFR",
+    "AIA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "astralweave:astral_condenser"
+  }
+}

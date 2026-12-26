@@ -1,0 +1,13 @@
+{
+  "type": "astralweave:astral_condensing",
+  "ingredient_a": "astralweave:astral_ingot",
+  "count_a": 3,
+  "ingredient_b": "minecraft:diamond",
+  "count_b": 1,
+  "result": {
+    "id": "astralweave:astral_pickaxe",
+    "count": 1
+  },
+  "time": 240,
+  "starlight": 240
+}

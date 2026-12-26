@@ -1,0 +1,27 @@
+// Optional build helper for networks where maven.neoforged.net is unreachable.
+// Usage: gradlew --init-script gradle/neoforged-mirror.init.gradle build
+// NeoForged's official ForgeCDN mirror serves the same Maven layout.
+
+def officialRepo = 'https://maven.neoforged.net'
+def mirrorRepo = 'https://neoforged.forgecdn.net'
+
+def redirectNeoForge = { RepositoryHandler repositories ->
+    repositories.configureEach { repository ->
+        if (repository instanceof MavenArtifactRepository) {
+            def current = repository.url.toString().replaceAll('/+$', '')
+            if (current == officialRepo || current.startsWith(officialRepo + '/')) {
+                repository.setUrl(current.replaceFirst(java.util.regex.Pattern.quote(officialRepo), mirrorRepo))
+            }
+        }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    redirectNeoForge(settings.pluginManagement.repositories)
+    redirectNeoForge(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.allprojects { project ->
+    redirectNeoForge(project.buildscript.repositories)
+    redirectNeoForge(project.repositories)
+}

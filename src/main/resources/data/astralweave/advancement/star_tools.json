@@ -1,0 +1,46 @@
+{
+  "parent": "astralweave:root",
+  "display": {
+    "icon": {
+      "id": "astralweave:astral_sword"
+    },
+    "title": {
+      "translate": "advancements.astralweave.star_tools.title"
+    },
+    "description": {
+      "translate": "advancements.astralweave.star_tools.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "astralweave:astral_pickaxe"
+          }
+        ]
+      }
+    },
+    "has_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "astralweave:astral_sword"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_pickaxe",
+      "has_sword"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

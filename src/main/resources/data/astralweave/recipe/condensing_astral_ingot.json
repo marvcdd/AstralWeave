@@ -1,0 +1,13 @@
+{
+  "type": "astralweave:astral_condensing",
+  "ingredient_a": "astralweave:astral_fragment",
+  "count_a": 2,
+  "ingredient_b": "minecraft:amethyst_shard",
+  "count_b": 1,
+  "result": {
+    "id": "astralweave:astral_ingot",
+    "count": 1
+  },
+  "time": 160,
+  "starlight": 120
+}

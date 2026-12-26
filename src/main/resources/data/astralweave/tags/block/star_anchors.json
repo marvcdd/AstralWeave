@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "astralweave:astral_condenser",
+    "minecraft:lodestone",
+    "minecraft:lightning_rod",
+    "minecraft:beacon"
+  ]
+}

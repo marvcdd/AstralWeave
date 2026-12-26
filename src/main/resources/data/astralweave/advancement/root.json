@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "astralweave:astral_fragment"
+    },
+    "title": {
+      "translate": "advancements.astralweave.root.title"
+    },
+    "description": {
+      "translate": "advancements.astralweave.root.description"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_fragment": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "astralweave:astral_fragment"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_fragment"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

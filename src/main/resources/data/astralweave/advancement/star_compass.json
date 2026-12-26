@@ -1,0 +1,35 @@
+{
+  "parent": "astralweave:root",
+  "display": {
+    "icon": {
+      "id": "astralweave:star_compass"
+    },
+    "title": {
+      "translate": "advancements.astralweave.star_compass.title"
+    },
+    "description": {
+      "translate": "advancements.astralweave.star_compass.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "astralweave:star_compass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_compass"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

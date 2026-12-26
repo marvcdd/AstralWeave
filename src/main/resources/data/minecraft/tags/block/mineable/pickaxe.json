@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "astralweave:astral_ore",
+    "astralweave:deepslate_astral_ore",
+    "astralweave:astral_ingot_block",
+    "astralweave:astral_condenser"
+  ]
+}

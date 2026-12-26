@@ -1,0 +1,13 @@
+{
+  "type": "astralweave:astral_condensing",
+  "ingredient_a": "astralweave:astral_ingot",
+  "count_a": 2,
+  "ingredient_b": "minecraft:amethyst_block",
+  "count_b": 1,
+  "result": {
+    "id": "astralweave:astral_sword",
+    "count": 1
+  },
+  "time": 220,
+  "starlight": 200
+}

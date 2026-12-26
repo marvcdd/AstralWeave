@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "astralweave:astral_ingot_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "astralweave:astral_ingot"
+  }
+}

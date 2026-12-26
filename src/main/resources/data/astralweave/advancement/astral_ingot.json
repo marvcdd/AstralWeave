@@ -1,0 +1,35 @@
+{
+  "parent": "astralweave:root",
+  "display": {
+    "icon": {
+      "id": "astralweave:astral_ingot"
+    },
+    "title": {
+      "translate": "advancements.astralweave.astral_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.astralweave.astral_ingot.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "astralweave:astral_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
